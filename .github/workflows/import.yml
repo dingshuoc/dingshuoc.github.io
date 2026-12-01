@@ -1,0 +1,20 @@
+name: Import homepage
+on: push
+permissions:
+  contents: write
+jobs:
+  import:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish the verified homepage tree with its Git history
+        run: |
+          git fetch --unshallow || true
+          git fetch https://github.com/Data-reindeer/data-reindeer.github.io.git refs/heads/main
+          test "$(git rev-parse FETCH_HEAD)" = 9ed8a1e6fb3219f8c12fd551f8589d53c2b41235
+          tree=$(git rev-parse 'FETCH_HEAD^{tree}')
+          export GIT_AUTHOR_NAME=Data-reindeer GIT_COMMITTER_NAME=Data-reindeer
+          export GIT_AUTHOR_EMAIL=56867868+Data-reindeer@users.noreply.github.com GIT_COMMITTER_EMAIL=56867868+Data-reindeer@users.noreply.github.com
+          imported=$(git commit-tree "$tree" -p FETCH_HEAD -p HEAD -m "Publish Dingshuo Chen's homepage at dingshuoc.github.io")
+          git push origin "$imported:refs/heads/main"
